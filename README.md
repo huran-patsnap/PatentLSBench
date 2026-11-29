@@ -34,7 +34,11 @@ Molecular recognition evaluation in the current OCSR release is limited to compl
 
 ## Evaluation
 
-Task READMEs describe the inputs, outputs and evaluation criteria. Reports identify the evaluated system, dataset and reference versions, matching or rubric criteria, evaluation units, coverage and limitations. Comparisons within model or agent tracks use consistent task materials, evidence scope, information cutoff, permitted tools and execution budgets. Scores are reported separately for each task; PatentLSBench defines no cross-task overall score.
+[Chemical NER](evaluation/chemical-ner/README.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.md) · [SAR](evaluation/sar/README.md)
+
+GitHub maintains task instructions, evaluation rules and necessary code. Hugging Face provides datasets and attachments.
+
+Reports identify the evaluated system, dataset/reference revision, matching or rubric criteria, counting units, reference coverage and adjudication of unresolved cases. Compare models or agents using consistent task materials, evidence scope, information cutoff, permitted tools and execution budgets. Report each task separately; PatentLSBench defines no cross-task overall score.
 
 ## Planned releases
 

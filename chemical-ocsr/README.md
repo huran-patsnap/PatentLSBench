@@ -46,7 +46,7 @@ print(page["id"], len(pdf_bytes), region["region_id"], len(crop_bytes))
 
 Use PDF bytes for the page task or crop bytes for image recognition. `layout_gt` and `ocsr_gt` are evaluator references.
 
-The Hugging Face Parquet view pins revision `V1.0`. Evaluation-profile links below point to the current `main` documentation.
+Hugging Face examples pin data revision `V1.0`; evaluation rules are maintained in this repository.
 
 ```python
 from datasets import load_dataset
@@ -73,17 +73,7 @@ Boxes are `[x1,y1,x2,y2]` in `[0,1]` with a top-left origin. Normalize predictio
 
 ## Evaluation
 
-**Evaluation:** See the [evaluation rules](https://huggingface.co/datasets/PatSnap/chemical-ocsr-bench/blob/main/public-50-pages/EVALUATION.md) and [molecular reference rules](https://huggingface.co/datasets/PatSnap/chemical-ocsr-bench/blob/main/public-50-pages/MOLECULAR_GT_PROTOCOL.md) for details.
-
-- **Image:** associate each prediction with its input crop. Evaluate molecular recognition; do not pool answers across crops.
-- **PDF:** match boxes one to one at **IoU ≥ 0.5**, first maximizing match count, then total IoU; resolve ties by GT `region_id` and stable prediction order. Fix this assignment before molecular comparison; never rematch using SMILES or Keys. All 536 regions participate in Layout P/R/F1.
-- **Molecular:** report canonical-SMILES and full standard-InChIKey P/R/F1 separately. Each uses its published non-null reference population, currently 272. One eligible target can yield at most one TP. Every additional, duplicate, invalid or incorrect nonempty candidate is FP; an unrecovered eligible target is FN. Molecular candidates in unmatched PDF boxes are FP. Predictions matched to regions without an applicable reference are ignored for that molecular metric, while Layout still applies. Empty output or refusal leaves FN without inventing an FP.
-
-Noncomplete structures are evaluated only for Layout. Molecular scoring uses each field's fixed reference list. The dataset provides 277 MOL references and 272 paired supported identifiers; the five MOL-only references are unscored for the corresponding identifier metrics and are not molecular negatives.
-
-Micro-aggregate counts: `P=TP/(TP+FP)`, `R=TP/(TP+FN)`, `F1=2TP/(2TP+FP+FN)`; use P=0 when TP+FP=0. Target recovery `TP/272` equals Recall and does not replace PRF.
-
-For SMILES, use RDKit **2024.03.2**, canonical isomeric output and explicit parser settings `removeHs=False`, `sanitize=True`, `parseName=False`, `allowCXSMILES=False`. Apply no additional salt stripping, charge neutralization, tautomer standardization or stereo repair. Standard InChI nevertheless applies its intrinsic normalization; full Key equality does not establish identical drawn bond orders, hydrogen representation or coordinates.
+Report image recognition, PDF Layout and PDF molecular recognition separately. In PDF mode, freeze the one-to-one Layout assignment at IoU ≥ 0.5 before molecular comparison. Layout covers 536 regions; the fixed SMILES and full-InChIKey target lists each contain 272. See the [evaluation rules](../evaluation/chemical-ocsr/README.md) for counting, exact target lists and molecular normalization.
 
 ## Citation
 
@@ -99,6 +89,6 @@ For SMILES, use RDKit **2024.03.2**, canonical isomeric output and explicit pars
 
 ## License and Disclaimer
 
-Code and project documentation use the [MIT License](../LICENSE). This dataset, its annotations and accompanying assets use [CC BY-NC 4.0](../LICENSE.data). Third-party materials retain their applicable rights and separate terms and [source notices](https://huggingface.co/datasets/PatSnap/chemical-ocsr-bench/blob/main/public-50-pages/normalization/NOTICE.md).
+Code and project documentation use the [MIT License](../LICENSE). This dataset, its annotations and accompanying assets use [CC BY-NC 4.0](../LICENSE.data). Third-party materials retain their applicable rights and separate terms and [source notices](../evaluation/chemical-ocsr/normalization/NOTICE.md).
 
 The dataset and related outputs may contain errors or omissions and do not constitute legal, patent, medical or regulatory advice or professional certification. Review and validate them before relying on them; see the [full disclaimer](../DISCLAIMER.md).

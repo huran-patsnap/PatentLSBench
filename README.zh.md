@@ -34,7 +34,11 @@ Chemical NER、Chemical OCSR 与 SAR 在 GitHub 和 Hugging Face 均提供数据
 
 ## 评价
 
-各任务 README 说明输入、输出与评价口径。报告明确被评系统、数据集与参考版本、匹配或评分量规标准、评价单位、覆盖范围与局限。同类模型或 Agent 组内比较采用一致的任务材料、证据范围、信息截止时点、可用工具与执行预算。各任务分项报告成绩，PatentLSBench 不合成跨任务总分。
+[Chemical NER](evaluation/chemical-ner/README.zh.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.zh.md) · [SAR](evaluation/sar/README.zh.md)
+
+任务指令、评价规则和必要代码在 GitHub 统一维护；Hugging Face 提供数据集及附件。
+
+报告注明被测系统、数据与参考版本、匹配或 Rubric 口径、计数单位、参考覆盖和未决裁决。模型或 Agent 在相同任务材料、证据范围、信息截止时间、工具权限和执行预算下比较。各任务分别报告，不合成跨任务总分。
 
 ## 发布计划
 

@@ -76,9 +76,7 @@ Keep `ground_truth` separate from model requests.
 
 ## Evaluation and reference scope
 
-Report entity-recognition and structure-normalization precision, recall and F1 separately. State the matching unit, reference eligibility, deduplication, normalization, aggregation and dataset revision. Present claims and description results separately; compare scores only under the same evaluation rules.
-
-Three inputs have empty entity-reference lists; these are **not certified chemical-free negative examples**. Among the 6,334 reference mentions, **268 have both structure fields empty** and **50 have SMILES without an InChIKey**. Nonempty identifiers do not guarantee that the supplied SMILES and Key are equivalent or that a particular RDKit version reproduces the Key. Declare the chosen structure field and its eligible population; unavailable structure references do not remove mentions from applicable entity-recognition evaluation.
+Report entity-recognition and structure-normalization precision, recall and F1 separately, with claims and description results separated. Empty reference lists are not certified negatives, and supplied structure fields are not interchangeable. See the [evaluation rules](../evaluation/chemical-ner/README.md) for matching, reference coverage and representation limits.
 
 ## License and Disclaimer
 

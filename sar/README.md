@@ -2,80 +2,94 @@
 
 [PatentLSBench](../README.md) · **English** | [简体中文](README.zh.md)
 
-SAR Bench evaluates extraction of activity measurements and their association with representative molecular structures from a **single complete patent PDF**. **V1.0 covers small-molecule SAR with complete molecular structures.** Markush structures, unresolved variable structures and fragments are outside this release's molecular scope.
+SAR Bench evaluates activity extraction and association with representative complete small-molecule structures from a single complete patent PDF. **V1.0** excludes Markush structures, fragments and indeterminate molecules from molecular identity evaluation. Preserve full combination-treatment context; macromolecular co-treatment identities are outside the current metric. Future coverage includes macromolecular SAR and more balanced dimensions.
 
-[Test data](data/test.jsonl) · [Hugging Face](https://huggingface.co/datasets/PatSnap/sar-bench) · [Task instruction](https://huggingface.co/datasets/PatSnap/sar-bench/blob/main/evaluation/task_instruction.en.txt) · [Prediction format](https://huggingface.co/datasets/PatSnap/sar-bench/blob/main/evaluation/prediction_schema.json) · [Evaluation rules](https://huggingface.co/datasets/PatSnap/sar-bench/blob/main/evaluation/README.md)
+[Test data](data/test.jsonl) · [Hugging Face](https://huggingface.co/datasets/PatSnap/sar-bench) · [Evaluation code](../evaluation/sar/README.md) · [Detailed criteria](../evaluation/sar/RUBRIC.md)
 
 ## Dataset overview
 
-| Property | V1.0 |
+| V1.0 | Count |
 | --- | ---: |
-| Patent PDF inputs | 30 |
-| Activity-reference records | 2,672 |
+| Complete patent PDFs | 30 |
+| Activity references | 2,672 |
 | Distinct reference InChIKeys | 410 |
 | Chinese / English PDFs | 15 / 15 |
 
-The PDFs span AU, CA, CN, EP, US and WO publications. One PDF is one independent input; a molecular structure may be associated with multiple measurements. Reference counts therefore differ from distinct-structure counts.
-
 ## Data format
 
-Each line in [`data/test.jsonl`](data/test.jsonl) is a patent record. `record_id` identifies the record; `publication_number` identifies the patent; `language` is `zh` or `en`. `pdf_path` is relative to this `sar/` directory. `pdf_sha256`, `pdf_bytes` and `pdf_page_count` describe that exact input file. `ground_truth` contains its activity references.
+Each line in `data/test.jsonl` is one patent. `record_id`, `publication_number` and `language` identify the record; `pdf_path` is relative to this `sar/` directory. `pdf_sha256`, `pdf_bytes` and `pdf_page_count` describe that exact input. `ground_truth` is evaluator-only reference data.
 
-The main evaluation covers eight content fields:
+The eight content fields are `SubstanceCode` (tested entity), `Indicator` (endpoint), `Value` (text retaining comparators, ranges and uncertainty), `Unit`, `ExperimentalModel`, `ExperimentalTarget`, `ExperimentalMethod` and `structures[].inchikey`. Each activity has an `activity_id`. `names` preserves source names and positions; `structures[].occurrences` binds each location to its molecular identity. A structure list does not define AND/OR or an exhaustive combination composition.
 
-| Field | Meaning |
-| --- | --- |
-| `SubstanceCode` | Tested compound or substance designation |
-| `Indicator` | Measured activity or experimental endpoint |
-| `Value` | Result as text, preserving comparators, ranges and uncertainty |
-| `Unit` | Measurement unit |
-| `ExperimentalModel` | Experimental system, cell line, organism or subject |
-| `ExperimentalTarget` | Molecular or biological target |
-| `ExperimentalMethod` | Assay or measurement method |
-| `structures[].inchikey` | Complete Standard InChIKey of the associated representative molecular structure |
-
-Each activity has an `activity_id`. `names` contains source-name aliases and any supplied name positions. Each linked structure contains its `SubstanceCode`, `inchikey` and `occurrences`; every occurrence retains its own `pageIndex`, `bbox` and names. Repeated occurrences are alternative evidence for that structure, not additional measurements. For combination or co-treatment experiments, preserve the complete experimental group and co-treatment context as text. Molecular identity is evaluated only against the supplied representative complete small-molecule references; macromolecular co-treatments such as antibodies are outside the current identity metric. The structure array alone does not encode an AND/OR relationship.
-
-`Activity_position` gives activity evidence. `structures[].occurrences` supplies **Structure_position** for the linked molecular identity. The two location dimensions are evaluated separately from the eight content fields. `pageIndex` is the zero-based physical page of the distributed PDF. `bbox` is `[x_min, y_min, x_max, y_max]`, normalized to `[0,1]`, with the origin at the upper left. A page-only name reference with `bbox: null` is not a geometric box.
-
-Activity reference boxes usually cover a source table, paragraph or figure region; multiple measurements may share a box. Geometric traceability measures localization of that source region, rather than exact table-cell or row/column accuracy. Use comparable source-region boxes and distinguish individual measurements through semantic evidence and `value_source`.
-
-Missing scalar references use `null`; missing lists use `[]`. This release supplies InChIKey molecular references, without SMILES or MOL reference files.
+`Activity_position` contains activity evidence; `structures[].occurrences` contains structure evidence. `pageIndex` is the zero-based physical page of the supplied PDF. `bbox` is normalized `[x_min,y_min,x_max,y_max]` with a top-left origin. Activity boxes usually cover a table, paragraph or figure; several measurements can share one source region. This is not cell-level localization. Name references may be page-only (`bbox:null`). Missing scalars use `null` and missing lists use `[]`. Molecular references are InChIKeys; this release has no SMILES/MOL Gold files.
 
 ## Use the data
 
-From the repository root:
+Run from the repository root:
 
 ```python
 import json
 from pathlib import Path
 
 root = Path("sar")
-with (root / "data/test.jsonl").open(encoding="utf-8") as stream:
-    records = [json.loads(line) for line in stream if line.strip()]
+records = [json.loads(line) for line in (root / "data/test.jsonl").read_text().splitlines()]
 pdf_input = root / records[0]["pdf_path"]
 references = records[0]["ground_truth"]
 ```
 
-Give the evaluated system the complete PDF and [task instruction](https://huggingface.co/datasets/PatSnap/sar-bench/blob/main/evaluation/task_instruction.en.txt). Keep `ground_truth` separate from model requests. The [prediction schema and example](https://huggingface.co/datasets/PatSnap/sar-bench/tree/main/evaluation) define strict JSON output, including the activity fields, structure identities and separate source locations. SMILES may be submitted to derive an InChIKey; it is not a ninth content field.
+## Task instruction
 
-## Evaluation and reference scope
+Supply one complete PDF and instruct the evaluated system to:
 
-Match measurements one to one within each patent and keep that correspondence fixed across fields. Report precision, recall and F1 for each of the eight content fields and joint record correctness across applicable content fields. State the applicable reference and prediction denominators for each field; not every reference record supplies all eight fields. Fields missing on both sides do not earn a field true positive. Report activity and structure traceability separately. Molecular identity uses the full Standard InChIKey. Geometric traceability requires the same physical page and **IoU > 0.7**; semantic source agreement alone does not establish geometric accuracy. See the [field rules and evaluation protocol](https://huggingface.co/datasets/PatSnap/sar-bench/blob/main/evaluation/README.md) for applicability, unit conversion, combinations and aggregation.
+- Extract all in-scope activity measurements, retaining distinct tested entities, groups, endpoints, time points and table columns.
+- Associate each measurement with source-supported complete small-molecule representatives. Preserve combination and co-treatment context; antibody or other macromolecular identities are outside this molecular target.
+- Preserve value comparators, ranges, qualitative categories and uncertainty, plus the system, target and method details needed to distinguish measurements.
+- Return full Standard InChIKeys and optionally source-supported isomeric SMILES. Both must agree when supplied together; a complete SMILES-only graph may be converted to its standard Key, without scoring SMILES as a ninth field. Do not invent identities, instantiate R groups, strip salts by default or infer unspecified stereochemistry.
+- Supply separate activity and structure locations. Activity boxes cover the source table/continuation, paragraph or figure; `value_source` identifies the actual row, column, group or time point. Use physical PDF page indices and normalized boxes.
+- Return strict JSON in the following shape. Activity text fields, SMILES and InChIKeys are nonempty strings or `null`; page indices are integers or `null`, boxes are four-number arrays or `null`, and missing lists are `[]`. Null values illustrate the carrier; actual results contain source-supported content. Return no Markdown fences, prose, duplicate keys, NaN or Infinity. Do not access evaluation references.
 
-The supplied references define the current evaluation coverage; they are **not an exhaustive manually verified inventory of every measurement in each PDF**. Check unmatched predictions against the original PDF before deciding whether they are errors or correct measurements beyond reference coverage. An absent reference does not establish absence of activity. Report unresolved cases and their adjudication; missing reference fields do not automatically make a supported prediction wrong.
+```json
+{
+  "items": [
+    {
+      "substance_code": null,
+      "indicator": null,
+      "value": null,
+      "unit": null,
+      "experimental_subject": null,
+      "experimental_target": null,
+      "experimental_method": null,
+      "value_source": null,
+      "structure": {
+        "components": [
+          {
+            "inchikey": null,
+            "smiles": null,
+            "pageIndex": null,
+            "bbox": null
+          }
+        ]
+      },
+      "activity_location": [
+        {
+          "pageIndex": null,
+          "bbox": null
+        }
+      ]
+    }
+  ]
+}
+```
 
-The semantic rules and reference Judge prompts support reproducible review. Automated semantic decisions require independent validation and human adjudication of uncertain cases; the supplied prompts do not establish a validated automatic accuracy score. Compare systems under the same rules, reference revision and adjudication policy.
+Keep chemical candidates on their own measurement. Repeated occurrences retain their own page and box; never splice locations from different occurrences. Return `{"items":[]}` when no in-scope measurement is extracted.
 
-## Future coverage
+## Evaluation
 
-Future releases will extend to **macromolecular SAR** and provide more balanced dataset dimensions.
+Report the eight content fields, joint correctness across applicable fields and the two provenance dimensions separately. See the [Rubric](../evaluation/sar/RUBRIC.md) for reference coverage, correspondence, detailed criteria and adjudication, and the [evaluation guide](../evaluation/sar/README.md) for execution.
 
 ## License and Disclaimer
 
-Code and project documentation use the [MIT License](../LICENSE). This dataset, its annotations and accompanying assets use [CC BY-NC 4.0](../LICENSE.data). Third-party materials retain their applicable rights and separate terms.
-
-The dataset and related outputs may contain errors or omissions and do not constitute legal, patent, medical or regulatory advice or professional certification. Review and validate them before relying on them; see the [full disclaimer](../DISCLAIMER.md).
+Code and documentation use [MIT](../LICENSE); data, annotations and assets use [CC BY-NC 4.0](../LICENSE.data), subject to third-party rights and separate terms. Materials may contain errors or omissions and do not constitute legal, patent, medical or regulatory advice. Review and validate them before relying on them; see the [full disclaimer](../DISCLAIMER.md).
 
 ## Citation
 
