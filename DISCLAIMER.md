@@ -4,9 +4,9 @@
 
 ## Scope and purpose
 
-PatentLSBench provides datasets, reference annotations, evaluation specifications and supporting materials for researching and evaluating AI systems on patent-grounded chemical tasks. The current release covers Chemical NER Bench and Chemical OCSR.
+PatentLSBench provides datasets, reference annotations, evaluation specifications and supporting materials for researching and evaluating AI systems on patent-grounded chemical tasks. The current release covers Chemical NER Bench, Chemical OCSR and small-molecule SAR.
 
-This notice covers the published patent claims and descriptions, single-page PDFs, images, original MOL files, derived molecular identifiers, labels, reference answers, evaluation specifications and documentation. Model outputs and evaluation results refer to results produced by users or third-party systems; publication of the benchmark does not itself supply a model or certify those results.
+This notice covers the published patent claims and descriptions, single-page and complete patent PDFs, images, original MOL files, derived molecular identifiers, activity records and structure associations, labels, reference answers, evaluation specifications and documentation. Model outputs and evaluation results refer to results produced by users or third-party systems; publication of the benchmark does not itself supply a model or certify those results.
 
 ## Licenses and third-party rights
 

@@ -10,7 +10,7 @@
 
 PatentLSBench evaluates large language models and AI agents on life-science tasks grounded in patent evidence.
 
-[GitHub](https://github.com/patsnap/PatentLSBench) | [🤗 Chemical NER](https://huggingface.co/datasets/PatSnap/chemical-ner-bench) | [🤗 Chemical OCSR](https://huggingface.co/datasets/PatSnap/chemical-ocsr-bench)
+[GitHub](https://github.com/patsnap/PatentLSBench) | [🤗 Chemical NER](https://huggingface.co/datasets/PatSnap/chemical-ner-bench) | [🤗 Chemical OCSR](https://huggingface.co/datasets/PatSnap/chemical-ocsr-bench) | [🤗 SAR](https://huggingface.co/datasets/PatSnap/sar-bench)
 
 ## Evaluation tasks
 
@@ -19,15 +19,16 @@ PatentLSBench evaluates large language models and AI agents on life-science task
 | [Chemical NER](chemical-ner/README.md) | Patent claims or description text | Chemical entities and associated molecular structures | Released · [Test data](chemical-ner/data/test.jsonl) |
 | [Chemical OCSR](chemical-ocsr/README.md) | Chemical structure image or single-page PDF | Molecular structures; PDF mode also includes chemical-region boxes | Released · [Test data](chemical-ocsr/data/test.jsonl) |
 | [LCA](lca/) | Patent number or drug code | Candidate molecules, related patents and supporting evidence | Planned: end of December 2026 |
-| [SAR](sar/) | Small-molecule patent materials | Activity records linked to molecular structures, experimental context and source locations | Planned: end of December 2026 |
+| [SAR](sar/README.md) | Single complete patent PDF | Activity measurements linked to representative complete small-molecule structures and separate evidence locations | Released · [Test data](sar/data/test.jsonl) |
 | [LS Research](ls-research/) | Research question | Answer or report with source citations | Planned: end of December 2026 |
 
 ## Datasets
 
-Chemical NER and Chemical OCSR provide datasets on GitHub and Hugging Face, with the same core records, references and source assets. Hugging Face also provides Parquet views, with each dataset maintained in a separate repository.
+Chemical NER, Chemical OCSR and SAR provide datasets on GitHub and Hugging Face, with the same core records, references and source assets. Hugging Face also provides Parquet views, with each dataset maintained in a separate repository.
 
 - **Chemical NER V1.0:** 11 patent publications, 22 complete claim or description inputs and 6,334 entity reference mentions, covering Chinese, English, Japanese and Korean.
 - **Chemical OCSR V1.0:** 50 single-page raster PDFs, 536 annotated chemical regions, 277 MOL references and 272 paired SMILES/InChIKey references.
+- **SAR V1.0:** 30 complete patent PDFs, 2,672 activity-reference records and 410 distinct reference InChIKeys, with 15 Chinese and 15 English PDFs.
 
 Molecular recognition evaluation in the current OCSR release is limited to complete chemical structures with applicable reference identifiers. Layout evaluation also covers noncomplete structures.
 
@@ -39,13 +40,15 @@ Task READMEs describe the inputs, outputs and evaluation criteria. Reports ident
 
 | Planned date | Release |
 | --- | --- |
-| End of December 2026 | Open-source release of the LCA, SAR and LS Research datasets |
+| End of December 2026 | Open-source release of the LCA and LS Research datasets |
 | End of December 2026 | Publication of a technical report or paper |
 | End of December 2026 | OCSR recognition evaluation for fragments and Markush cores |
 | End of December 2026 | Release of manually reviewed OCSR classification labels |
 | End of March 2027 | OCSR evaluation for more complete Markush structure recognition, including explicit R-group definitions, linkage paths and constraints |
 
 ## Capability expansion
+
+The current SAR release covers complete-structure small-molecule SAR. Future releases will extend to macromolecular SAR and more balanced dataset dimensions.
 
 PatentLSBench will expand to integrated chemical-information workflows, sequence and modification profiling, macromolecule sequence–activity evidence, competitive landscape and asset comparison, and agent execution behavior.
 
