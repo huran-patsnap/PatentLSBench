@@ -89,7 +89,7 @@ references = records[0]["ground_truth"]
 
 ## 许可证与免责声明
 
-代码和文档采用 [MIT](../LICENSE)，数据、标注与附件采用 [CC BY-NC 4.0](../LICENSE.data)，第三方材料保留适用权利和条款。材料可能存在错误或遗漏，不构成法律、专利、医疗或监管意见；在依赖这些材料前应审查与验证，见[完整免责声明](../DISCLAIMER.zh.md)。
+代码和文档采用 [MIT](../LICENSE)，数据、标注与附件采用 [CC BY-NC 4.0](../LICENSE.data)。材料可能存在错误或遗漏，不构成法律、专利、医疗或监管意见；在依赖这些材料前应审查与验证，见[完整免责声明](../DISCLAIMER.zh.md)。
 
 ## 引用
 

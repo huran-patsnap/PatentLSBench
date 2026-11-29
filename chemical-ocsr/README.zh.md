@@ -89,6 +89,6 @@ print(regions[0]["id"], regions[0]["region_image"].size)
 
 ## 许可证与免责声明
 
-代码和项目文档采用 [MIT 许可证](../LICENSE)。本数据集、标注及配套附件采用 [CC BY-NC 4.0](../LICENSE.data)。第三方材料保留其适用权利和单独条款，并附有[来源声明](../evaluation/chemical-ocsr/normalization/NOTICE.md)。
+代码和项目文档采用 [MIT 许可证](../LICENSE)。本数据集、标注及配套附件采用 [CC BY-NC 4.0](../LICENSE.data)。
 
 数据集及相关输出可能存在错误或遗漏，不构成法律、专利、医疗或监管意见，也不构成专业认证。在依赖这些材料前，应进行审查与验证；详见[完整免责声明](../DISCLAIMER.zh.md)。

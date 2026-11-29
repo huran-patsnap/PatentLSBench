@@ -89,7 +89,7 @@ Report the eight content fields, joint correctness across applicable fields and 
 
 ## License and Disclaimer
 
-Code and documentation use [MIT](../LICENSE); data, annotations and assets use [CC BY-NC 4.0](../LICENSE.data), subject to third-party rights and separate terms. Materials may contain errors or omissions and do not constitute legal, patent, medical or regulatory advice. Review and validate them before relying on them; see the [full disclaimer](../DISCLAIMER.md).
+Code and documentation use [MIT](../LICENSE); data, annotations and assets use [CC BY-NC 4.0](../LICENSE.data). Materials may contain errors or omissions and do not constitute legal, patent, medical or regulatory advice. Review and validate them before relying on them; see the [full disclaimer](../DISCLAIMER.md).
 
 ## Citation
 

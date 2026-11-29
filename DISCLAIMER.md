@@ -6,13 +6,13 @@
 
 PatentLSBench provides datasets, reference annotations, evaluation specifications and supporting materials for researching and evaluating AI systems on patent-grounded chemical tasks. The current release covers Chemical NER Bench, Chemical OCSR and small-molecule SAR.
 
-This notice covers the published patent claims and descriptions, single-page and complete patent PDFs, images, original MOL files, derived molecular identifiers, activity records and structure associations, labels, reference answers, evaluation specifications and documentation. Model outputs and evaluation results refer to results produced by users or third-party systems; publication of the benchmark does not itself supply a model or certify those results.
+This notice covers the published patent claims and descriptions, single-page and complete patent PDFs, images, original MOL files, derived molecular identifiers, activity records and structure associations, labels, reference answers, evaluation specifications and documentation. Model outputs and evaluation results refer to results produced by users or external systems; publication of the benchmark does not itself supply a model or certify those results.
 
-## Licenses and third-party rights
+## Licenses
 
-Code and project documentation are licensed under the [MIT License](LICENSE). Datasets, annotations and accompanying assets are released under [CC BY-NC 4.0](LICENSE.data), subject to applicable third-party rights and separate source terms. The attribution and noncommercial conditions of CC BY-NC 4.0 apply to material covered by that license; they do not impose additional restrictions on MIT-licensed code or documentation. This disclaimer does not replace applicable licenses or grant additional rights.
+Code and project documentation are licensed under the [MIT License](LICENSE). Datasets, annotations and accompanying assets are released under [CC BY-NC 4.0](LICENSE.data). The attribution and noncommercial conditions of CC BY-NC 4.0 apply to material covered by that license; they do not impose additional restrictions on MIT-licensed code or documentation. This disclaimer does not replace applicable licenses or grant additional rights.
 
-Third-party patent documents, images and other source materials retain their applicable rights and terms. Inclusion, public availability or an external link does not by itself grant rights to exploit patented inventions, access restricted databases or use third-party materials beyond the rights otherwise available to the user. Use of the PatSnap name or logo does not imply endorsement of a user’s system, results or services. The normalization materials retain their [third-party source notice](evaluation/chemical-ocsr/normalization/NOTICE.md) and license.
+Public availability or an external link does not itself grant patent rights or access to restricted resources. Use of the PatSnap name or logo does not imply endorsement of a user's system, results or services.
 
 ## No professional advice or certification
 

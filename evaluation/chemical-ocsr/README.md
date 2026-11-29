@@ -47,14 +47,6 @@ Preserve components, formal charge, isotopes, explicit hydrogen atoms and specif
 
 Original MOL files are unchanged. Supported canonical SMILES/Keys are derived graph representations, not newly drawn structures. A null identifier means no safe supported representation was established; no shorthand pseudo-SMILES is substituted.
 
-### Supported MOL abbreviations
-
-The [frozen dictionary](normalization/fixed_abbreviations.json) defines 37 exact, case-sensitive labels and their attachment rules; do not guess unknown, composite or ambiguous aliases. Expansion works on a graph copy. A source alias must be a neutral, non-isotopic, nonradical, nonchiral dummy atom with one neighbor and one single attachment bond. Fragment atom 0 is the attachment root.
-
-Preserve original atom order, existing bonds/directions/stereo, atom chiral tags and component count. Remove conformers only from the derived expanded graph because added fragment atoms have no source coordinates. Clear only the artificial fragment-root radical upon attachment; preserve source radicals.
-
-Accept expansion only after strict sanitization, no residual dummy/query/alias graph, preserved source graph invariants, stable canonical-SMILES roundtrip, graph-derived/SMILES-derived standard-Key equality and full agreement with an existing source Key when available. These are reference-construction checks; never use a reference answer to repair a prediction. The mapping's [source notice](normalization/NOTICE.md) and complete third-party license are retained.
-
 ## Reporting
 
 Report dataset version, `region-aligned` profile, input mode, toolkit/settings, conversion policy, TP/FP/FN, reference coverage and aggregation. Keep image, PDF Layout and PDF molecular scores separate; identify any page-macro diagnostic. This release supplies the data and specification, without an executable OCSR recognition scorer.
