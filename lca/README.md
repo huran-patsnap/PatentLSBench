@@ -53,7 +53,7 @@ print(len(tasks), pdf.is_file())  # 60 True
 
 ## Evaluation and reference scope
 
-Score the complete candidate list for each publication and calculate two hit rates.
+Rank candidates from highest to lowest priority. Calculate both hit rates using the first 10 candidates per patent (Top‑10), or all submitted candidates if fewer than 10.
 
 - **Identity hit rate**: publications with a target identity match divided by all test publications. Match the patent example or compound designation for small molecules, or every annotated sequence role and its SEQ ID for antibodies.
 - **Structure or sequence hit rate**: publications with correct extraction on an identity-matched candidate divided by publications with an identity hit. Compare canonical isomeric SMILES for small molecules. For antibodies, every annotated sequence must match residue by residue under its correct role.

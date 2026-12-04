@@ -14,7 +14,7 @@ Use one JSON object per publication with a `candidates` array. The following is 
 {"publication_number":"EXAMPLE","candidates":[{"candidate_code":"Compound 7","structure":{"smiles":"CCO"},"rationale":"Comparative evidence and physical PDF page citation"}]}
 ```
 
-For an antibody, provide `sequence_ids` and `structure` on the **same candidate**. Both are objects keyed by chain/domain, e.g. `{"VH":"SEQ ID NO. 12","VL":"SEQ ID NO. 14"}` for IDs and the corresponding full amino acid strings for structure. Submit one patent designation per candidate. The scorer checks the entire list. Each publication counts once regardless of candidate order or repetition. Missing publications count as misses. Duplicate publication rows and unknown publications raise an error.
+For an antibody, provide `sequence_ids` and `structure` on the **same candidate**. Both are objects keyed by chain/domain, e.g. `{"VH":"SEQ ID NO. 12","VL":"SEQ ID NO. 14"}` for IDs and the corresponding full amino acid strings for structure. Submit one patent designation per candidate. Order `candidates` from highest to lowest priority. The scorer evaluates the first 10 entries (Top‑10), or all entries if fewer than 10. Repeated entries occupy slots. Each publication can contribute at most one hit per metric. Missing publications count as misses. Duplicate publication rows and unknown publications raise an error.
 
 ## Two-stage matching
 

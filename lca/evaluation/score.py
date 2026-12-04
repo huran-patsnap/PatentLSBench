@@ -69,7 +69,7 @@ def evaluate(refs, predictions):
         codes = {label(c) for c in identity["candidate_codes"]}
         identity_hit = False
         structure_hit = False
-        for candidate in candidates:
+        for candidate in candidates[:10]:
             if ref["molecule_type"] == "antibody":
                 seq_ids = candidate.get("sequence_ids")
                 identity_ok = isinstance(seq_ids, dict) and all(

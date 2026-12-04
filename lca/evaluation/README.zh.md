@@ -14,7 +14,7 @@ python lca/evaluation/score.py predictions.jsonl --output scores.json
 {"publication_number":"EXAMPLE","candidates":[{"candidate_code":"Compound 7","structure":{"smiles":"CCO"},"rationale":"推荐依据及 PDF 页码"}]}
 ```
 
-小分子每个候选填写一个专利内代号。抗体在同一候选上填写 `sequence_ids` 和 `structure`，均按链或结构域标记。例如，编号可写为 `{"VH":"SEQ ID NO. 12","VL":"SEQ ID NO. 14"}`，结构字段填对应的完整氨基酸序列。评分遍历整个列表，每篇专利只计一次。遗漏专利按身份未命中处理；重复提交公开号或使用未知公开号会报错。
+小分子每个候选填写一个专利内代号。抗体在同一候选上填写 `sequence_ids` 和 `structure`，均按链或结构域标记。例如，编号可写为 `{"VH":"SEQ ID NO. 12","VL":"SEQ ID NO. 14"}`，结构字段填对应的完整氨基酸序列。按推进优先级从高到低排列 `candidates`。评分取数组前 10 项（Top‑10），不足 10 项时取全部。重复项占用名额，每篇专利在每项指标中最多命中一次。遗漏专利按身份未命中处理；重复提交公开号或使用未知公开号会报错。
 
 ## 判定与统计
 
