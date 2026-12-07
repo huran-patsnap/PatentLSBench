@@ -40,12 +40,46 @@ def sequence(value):
     return "".join(value.split()).upper() if isinstance(value, str) else ""
 
 
+def antibody_hits(candidate, ref, rule):
+    ids = candidate.get("sequence_ids")
+    if not isinstance(ids, dict):
+        return False, False
+
+    expected_ids = ref["identity"]["sequence_ids"]
+    for role, value in ids.items():
+        number = seq_number(value)
+        if role in expected_ids and number != seq_number(expected_ids[role]):
+            return False, False
+        if number in rule.get("excluded_ids", {}).get(role, []):
+            return False, False
+
+    clone = label(candidate.get("candidate_code"))
+    required_codes = {label(c) for c in rule["required_codes"]}
+    accepted_codes = {label(c) for c in ref["identity"]["candidate_codes"]} | required_codes
+    if candidate.get("candidate_code") is not None and clone not in accepted_codes:
+        return False, False
+
+    combinations = rule["without_clone"]
+    if clone in required_codes:
+        combinations = combinations + rule["with_clone"]
+    matched = [roles for roles in combinations if all(role in ids for role in roles)]
+    if not matched:
+        return False, False
+
+    submitted = candidate.get("structure")
+    if not isinstance(submitted, dict):
+        return True, False
+    expected = ref["structure"]
+    for role in submitted.keys() & expected.keys():
+        if sequence(submitted[role]) != expected[role]:
+            return True, False
+    return True, any(all(role in submitted for role in roles) for roles in matched)
+
+
 def structure_matches(pred, ref):
     if not isinstance(pred, dict):
         return False
     target = ref["structure"]
-    if ref["molecule_type"] == "antibody":
-        return all(sequence(pred.get(role)) == aa for role, aa in target.items())
     smiles = pred.get("smiles")
     if not isinstance(smiles, str) or not smiles.strip():
         return False
@@ -60,6 +94,7 @@ def evaluate(refs, predictions):
     unknown = predictions.keys() - refs.keys()
     if unknown:
         raise ValueError(f"Unknown publications: {sorted(unknown)}")
+    rules = json.loads((ROOT / "evaluation/antibody_rules.json").read_text(encoding="utf-8"))
     report = {}
     for pn, ref in refs.items():
         candidates = predictions.get(pn, {"candidates": []})["candidates"]
@@ -71,17 +106,14 @@ def evaluate(refs, predictions):
         structure_hit = False
         for candidate in candidates[:10]:
             if ref["molecule_type"] == "antibody":
-                seq_ids = candidate.get("sequence_ids")
-                identity_ok = isinstance(seq_ids, dict) and all(
-                    seq_number(seq_ids.get(role)) == seq_number(number)
-                    for role, number in identity["sequence_ids"].items()
-                )
+                identity_ok, extraction_ok = antibody_hits(candidate, ref, rules[pn])
             else:
                 identity_ok = label(candidate.get("candidate_code")) in codes
+                extraction_ok = identity_ok and structure_matches(candidate.get("structure"), ref)
             if not identity_ok:
                 continue
             identity_hit = True
-            if structure_matches(candidate.get("structure"), ref):
+            if extraction_ok:
                 structure_hit = True
                 break
         report[pn] = {"identity_hit": identity_hit,
