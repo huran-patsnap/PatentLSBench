@@ -40,40 +40,17 @@ def sequence(value):
     return "".join(value.split()).upper() if isinstance(value, str) else ""
 
 
-def antibody_hits(candidate, ref, rule):
+def antibody_structure_matches(candidate, ref):
+    expected_ids = ref["target"]["sequence_ids"]
     ids = candidate.get("sequence_ids")
-    if not isinstance(ids, dict):
-        return False, False
-
-    expected_ids = ref["identity"]["sequence_ids"]
-    for role, value in ids.items():
-        number = seq_number(value)
-        if role in expected_ids and number != seq_number(expected_ids[role]):
-            return False, False
-        if number in rule.get("excluded_ids", {}).get(role, []):
-            return False, False
-
-    clone = label(candidate.get("candidate_code"))
-    required_codes = {label(c) for c in rule["required_codes"]}
-    accepted_codes = {label(c) for c in ref["identity"]["candidate_codes"]} | required_codes
-    if candidate.get("candidate_code") is not None and clone not in accepted_codes:
-        return False, False
-
-    combinations = rule["without_clone"]
-    if clone in required_codes:
-        combinations = combinations + rule["with_clone"]
-    matched = [roles for roles in combinations if all(role in ids for role in roles)]
-    if not matched:
-        return False, False
-
     submitted = candidate.get("structure")
-    if not isinstance(submitted, dict):
-        return True, False
-    expected = ref["structure"]
-    for role in submitted.keys() & expected.keys():
-        if sequence(submitted[role]) != expected[role]:
-            return True, False
-    return True, any(all(role in submitted for role in roles) for roles in matched)
+    if not isinstance(ids, dict) or not isinstance(submitted, dict):
+        return False
+    if ids.keys() != expected_ids.keys() or submitted.keys() != expected_ids.keys():
+        return False
+    return all(seq_number(ids[role]) == seq_number(number)
+               and sequence(submitted[role]) == sequence(ref["structure"][role])
+               for role, number in expected_ids.items())
 
 
 def structure_matches(pred, ref):
@@ -94,24 +71,22 @@ def evaluate(refs, predictions):
     unknown = predictions.keys() - refs.keys()
     if unknown:
         raise ValueError(f"Unknown publications: {sorted(unknown)}")
-    rules = json.loads((ROOT / "evaluation/antibody_rules.json").read_text(encoding="utf-8"))
     report = {}
     for pn, ref in refs.items():
         candidates = predictions.get(pn, {"candidates": []})["candidates"]
         if not isinstance(candidates, list) or not all(isinstance(c, dict) for c in candidates):
             raise ValueError(f"{pn}: candidates must be an array of objects")
-        identity = ref["identity"]
-        codes = {label(c) for c in identity["candidate_codes"]}
+        target = ref["target"]
+        codes = {label(c) for c in target["candidate_codes"]}
         identity_hit = False
         structure_hit = False
         for candidate in candidates[:10]:
-            if ref["molecule_type"] == "antibody":
-                identity_ok, extraction_ok = antibody_hits(candidate, ref, rules[pn])
-            else:
-                identity_ok = label(candidate.get("candidate_code")) in codes
-                extraction_ok = identity_ok and structure_matches(candidate.get("structure"), ref)
-            if not identity_ok:
+            if label(candidate.get("candidate_code")) not in codes:
                 continue
+            if ref["molecule_type"] == "antibody":
+                extraction_ok = antibody_structure_matches(candidate, ref)
+            else:
+                extraction_ok = structure_matches(candidate.get("structure"), ref)
             identity_hit = True
             if extraction_ok:
                 structure_hit = True
@@ -125,7 +100,8 @@ def evaluate(refs, predictions):
     results = {}
     for group in ("all", "small_molecule", "antibody"):
         selected = [item for pn, item in report.items()
-                    if group == "all" or refs[pn]["molecule_type"] == group]
+                    if group == "all" or refs[pn]["molecule_type"] == group
+                    or (group == "small_molecule" and refs[pn]["molecule_type"] == "PROTAC")]
         identified = sum(item["identity_hit"] for item in selected)
         extracted = sum(item["structure_sequence_hit"] is True for item in selected)
         results[group] = {

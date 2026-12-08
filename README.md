@@ -18,7 +18,7 @@ PatentLSBench evaluates large language models and AI agents on life-science task
 | --- | --- | --- | --- |
 | [Chemical NER](chemical-ner/README.md) | Patent claims or description text | Chemical entities and associated molecular structures | Released · [Test data](chemical-ner/data/test.jsonl) |
 | [Chemical OCSR](chemical-ocsr/README.md) | Chemical structure image or single-page PDF | Molecular structures; PDF mode also includes chemical-region boxes | Released · [Test data](chemical-ocsr/data/test.jsonl) |
-| [LCA](lca/) | Patent number or drug code | Candidate molecules, related patents and supporting evidence | Planned: end of December 2026 |
+| [LCA](lca/) | One complete composition-of-matter patent PDF | Ranked candidate molecules with patent identifiers and corresponding structures or sequences | Released · [Test data](lca/data/test.jsonl) · [Scoring](lca/evaluation/README.md) |
 | [SAR](sar/README.md) | Single complete patent PDF | Activity measurements linked to representative complete small-molecule structures and separate evidence locations | Released · [Test data](sar/data/test.jsonl) |
 | [LS Research](ls-research/) | Research question | Answer or report with source citations | Planned: end of December 2026 |
 
@@ -29,12 +29,13 @@ Chemical NER, Chemical OCSR and SAR provide datasets on GitHub and Hugging Face,
 - **Chemical NER V1.0:** 11 patent publications, 22 complete claim or description inputs and 6,334 entity reference mentions, covering Chinese, English, Japanese and Korean.
 - **Chemical OCSR V1.0:** 50 single-page raster PDFs, 536 annotated chemical regions, 277 MOL references and 272 paired SMILES/InChIKey references.
 - **SAR V1.0:** 30 complete patent PDFs, 2,672 activity-reference records and 410 distinct reference InChIKeys, with 15 Chinese and 15 English PDFs.
+- **LCA V1.0:** 60 composition-of-matter patents, covering 30 chemical drugs and 30 antibodies.
 
 Molecular recognition evaluation in the current OCSR release is limited to complete chemical structures with applicable reference identifiers. Layout evaluation also covers noncomplete structures.
 
 ## Evaluation
 
-[Chemical NER](evaluation/chemical-ner/README.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.md) · [SAR](evaluation/sar/README.md)
+[Chemical NER](evaluation/chemical-ner/README.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.md) · [SAR](evaluation/sar/README.md) · [LCA](lca/evaluation/README.md)
 
 GitHub maintains task instructions, evaluation rules and necessary code. Hugging Face provides datasets and attachments.
 
@@ -44,7 +45,7 @@ Reports identify the evaluated system, dataset/reference revision, matching or r
 
 | Planned date | Release |
 | --- | --- |
-| End of December 2026 | Open-source release of the LCA and LS Research datasets |
+| End of December 2026 | Open-source release of the LS Research dataset |
 | End of December 2026 | Publication of a technical report or paper |
 | End of December 2026 | OCSR recognition evaluation for fragments and Markush cores |
 | End of December 2026 | Release of manually reviewed OCSR classification labels |

@@ -18,7 +18,7 @@ PatentLSBench 以专利证据为基础，评测大语言模型与 AI Agent 的�
 | --- | --- | --- | --- |
 | [Chemical NER](chemical-ner/README.zh.md) | 专利权利要求或说明书文本 | 化学实体及关联分子结构 | 已发布 · [测试数据](chemical-ner/data/test.jsonl) |
 | [Chemical OCSR](chemical-ocsr/README.zh.md) | 化学结构图像或单页 PDF | 分子结构；PDF 模式另含化学结构区域框 | 已发布 · [测试数据](chemical-ocsr/data/test.jsonl) |
-| [LCA](lca/) | 专利号或药物代号 | 候选分子、相关专利与支持证据 | 计划于 2026 年 12 月底开源 |
+| [LCA](lca/README.zh.md) | 一篇完整的核心物质专利 PDF | 按优先级排列的候选分子、专利内标识及对应结构或序列 | 已发布 · [测试数据](lca/data/test.jsonl) · [评分说明](lca/evaluation/README.zh.md) |
 | [SAR](sar/README.zh.md) | 单篇完整专利 PDF | 关联代表性完整小分子结构及独立证据位置的活性测量 | 已发布 · [测试数据](sar/data/test.jsonl) |
 | [LS Research](ls-research/) | 研究问题 | 完整回答或报告及来源引用 | 计划于 2026 年 12 月底开源 |
 
@@ -29,12 +29,13 @@ Chemical NER、Chemical OCSR 与 SAR 在 GitHub 和 Hugging Face 均提供数据
 - **Chemical NER V1.0**： 11 个专利公开号、22 条完整权利要求或说明书输入、6,334 处实体参考提及，涵盖中文、英文、日文和韩文。
 - **Chemical OCSR V1.0**： 50 个单页栅格 PDF、536 个已标注化学区域、277 个 MOL 参考，以及 272 对 SMILES/InChIKey 参考。
 - **SAR V1.0**：30 篇完整专利 PDF、2,672 条活性参考记录和 410 个不同参考 InChIKey，包含 15 篇中文与 15 篇英文 PDF。
+- **LCA V1.0**：60 篇核心物质专利，化药与抗体各 30 篇。
 
 当前 OCSR 的分子识别评测仅覆盖具有适用参考标识符的完整化学结构；Layout 评测同时覆盖非完整结构。
 
 ## 评价
 
-[Chemical NER](evaluation/chemical-ner/README.zh.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.zh.md) · [SAR](evaluation/sar/README.zh.md)
+[Chemical NER](evaluation/chemical-ner/README.zh.md) · [Chemical OCSR](evaluation/chemical-ocsr/README.zh.md) · [SAR](evaluation/sar/README.zh.md) · [LCA](lca/evaluation/README.zh.md)
 
 任务指令、评价规则和必要代码在 GitHub 统一维护；Hugging Face 提供数据集及附件。
 
@@ -44,7 +45,7 @@ Chemical NER、Chemical OCSR 与 SAR 在 GitHub 和 Hugging Face 均提供数据
 
 | 计划时间 | 发布内容 |
 | --- | --- |
-| 2026 年 12 月底 | 开源 LCA 与 LS Research 数据集 |
+| 2026 年 12 月底 | 开源 LS Research 数据集 |
 | 2026 年 12 月底 | 公布技术报告或论文 |
 | 2026 年 12 月底 | 上线片段与 Markush 主核的 OCSR 识别评测 |
 | 2026 年 12 月底 | 上线 OCSR 人工审核的分类标签 |

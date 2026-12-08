@@ -1,23 +1,20 @@
-# LCA benchmark
+# LCA-bench
 
 [PatentLSBench](../README.zh.md) · [English](README.md) | **简体中文**
 
-从专利披露的数百个分子中甄别出少数真正值得推进的关键化合物，是先导化合物发现的起点，也是早期药物发现中一项常规且关键的工作。相比期刊论文，专利更早披露未发表的构效关系数据；长期以来，药物化学家依靠经验与化学信息学启发式规则完成这一甄别。当前，一些 Agent 已能自动完成先导化合物分析并输出候选分子名单 —— 但 "能给出名单" 不等于 "给对了名单"：所选分子是否真正具备活性与开发潜力，至今仍缺乏可核验的衡量手段。本基准正是为填补这一缺口而建：直接度量 Agent 能否找到真正值得推进的分子。
-
-本基准验证 Agent 能否完成这样一项专利分析：给定一篇核心物质专利，它能否基于专利中已披露的实验结果与结构信息，推荐出值得跟进的分子，并准确给出这些分子在专利中的身份代号及对应结构或序列？
-
-我们采用回顾式验证：以后来真正推进成药的分子为标准答案，为每个药物回溯其早期核心物质专利，并标注该药物在核心物质专利中的化合物代号或者抗体名称，以及在该专利中对应的结构或序列。测试时，仅向 Agent 提供这篇专利，考察它能否依据当时专利中公开的线索，将目标分子列入值得推荐分子名单。并准确识别目标分子在专利中披露的结构或序列。
+LCA-bench 用来评估 AI Agent 能否从专利披露的分子中筛选出值得跟进的候选。测试集共收录 60 篇专利，其中化药与抗体各 30 篇。我们以每篇专利中后续研发实际推进的分子为标注对象，记录其专利内标识及对应的化学结构或抗体序列，作为评测的标准答案。评测时仅向 AI Agent 提供专利原文，考察其能否根据当时公开的专利证据，将后续实际推进的分子列入候选名单，并准确还原专利中披露的分子结构。
 
 [测试数据](data/test.jsonl) · [评分说明](evaluation/README.zh.md)
 
 ## 数据集概览
 
-| 项目 | V1.0 |
+| 项目 | 内容 |
 | --- | --- |
-| 核心物质专利 / 已知推进目标 | 60 / 60 |
-| 药物类型 | 小分子化药 / 单克隆抗体 |
-| 各类型药物数 | 30 / 30 |
-| PDF 页数 | 27–1,418 |
+| 核心物质专利 | 60 篇 |
+| 药物类型 | 化药30篇，抗体30篇 |
+| 平均每篇化药专利中包含的化合物数量 | 1,530.8 个 |
+| 平均每篇抗体专利中包含的序列数量 | 84.2 个 |
+| 数据许可 | [CC BY-NC 4.0](../LICENSE.data) |
 
 ## 数据字段
 
@@ -27,16 +24,14 @@
 | --- | --- | --- |
 | `publication_number` | string | 专利公开号 |
 | `patent_pdf_path` | string | 专利PDF路径 |
-| `patent_pdf_pages` | integer | 随附 PDF 的页数 |
-| `pdf_sha256` | string | PDF 文件的 SHA-256 校验值 |
-| `drug_name_and_codes` | list[string] | 药物名称或药物代号 |
-| `molecule_type` | string | 小分子 `small_molecule` 或抗体 `antibody` |
-| `patent_entity_count` | integer | 小分子专利中的化合物总数，或抗体专利中的序列总数 |
-| `identity.candidate_codes` | list[string] | 目标分子在专利中的身份标识，如实施例名称或化合物代号 |
-| `identity.sequence_ids` | object | 单克隆抗体药物的序列类型及其在专利中的序列编号（SEQ ID） |
-| `structure` | object | 小分子的异构 SMILES 和 Standard InChIKey；单克隆抗体药物的序列类型及对应的氨基酸序列。HC/LC 为完整重链/轻链，VH/VL 为重链/轻链可变区，CH/CL 为重链/轻链恒定区。 |
-| `evidence_path` | string | 目标结构在专利中的结构或序列定位图 |
-| `evidence_sha256` | string | 证据图片的 SHA-256 校验值 |
+| `patent_pdf_pages` | integer | PDF 页数 |
+| `drug_name_and_codes` | list[string] | 标注分子的药物名称或研发代号 |
+| `molecule_type` | string | 标注分子的类型，化药或抗体 |
+| `patent_entity_count` | integer | 化药专利中的化合物总数，或抗体专利中的序列总数 |
+| `target.candidate_codes` | list[string] | 标注分子在本篇专利中的标识，如实施例编号、化合物代号或抗体名称 |
+| `target.sequence_ids` | object | 标注分子在本篇专利中的序列类型及对应的序列编号（SEQ ID） |
+| `structure` | object | 化药的异构 SMILES 和 Standard InChIKey；抗体药物的序列类型及对应的氨基酸序列。若专利披露了目标抗体配对的全长重链和全长轻链，须提交 HC 和 LC。仅在专利未披露该目标抗体的全长链对时，提交重链和轻链可变区 VH 和 VL。 |
+| `evidence_path` | string | 标注分子的结构在专利中的定位图 |
 
 ## 快速读取
 
@@ -51,14 +46,14 @@ pdf = root / tasks[0]["patent_pdf_path"]
 print(len(tasks), pdf.is_file())  # 60 True
 ```
 
-## 评价与参考范围
+## 评测指标
 
-每篇专利按推荐优先级从高到低取前 10 个候选（Top‑10），少于 10 个时取全部，统计两个 Hit rate。
+| 指标 | 指标含义 |
+| --- | --- |
+| Hit Rate@10 | 前 10 个候选中包含人工标注分子的专利占比。化药按专利内实施例或化合物代号命中，抗体按专利内抗体名称或克隆代号命中。 |
+| Structure Accuracy | 人工标注分子结构识别的准确性，化药核对 `structure` 中的结构；抗体同时核对序列类型、`target.sequence_ids` 中的编号和 `structure` 中的序列值。 |
 
-- **身份 Hit rate**：推荐列表包含目标药物专利内身份的篇数 ÷ 测试专利总数。小分子匹配实施例名称或化合物代号；抗体须匹配一组按篇核准的序列类型与 SEQ ID，共用组合还须匹配规定的克隆代号。
-- **结构或序列 Hit rate**：身份命中且该候选结构或序列正确的篇数 ÷ 身份命中的篇数。小分子比对规范化的异构 SMILES；抗体按命中组合逐条比对，额外提交的已标注序列也须正确。
-
-[评分规则与运行命令](evaluation/README.zh.md)
+[评分说明](evaluation/README.zh.md)
 
 ## 许可证与免责声明
 
@@ -67,8 +62,8 @@ print(len(tasks), pdf.is_file())  # 60 True
 ## 引用
 
 ```bibtex
-@dataset{patsnap_lca_benchmark_2026,
-  title   = {LCA benchmark},
+@dataset{patsnap_lca_bench_2026,
+  title   = {LCA-bench},
   author  = {PatSnap},
   year    = {2026},
   version = {1.0},
